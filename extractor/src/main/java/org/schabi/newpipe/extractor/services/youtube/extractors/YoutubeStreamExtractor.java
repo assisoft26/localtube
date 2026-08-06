@@ -1,4 +1,7 @@
 /*
+ * AI-assisted change (LocalTube): selectively ported upstream fixes and adapted them for
+ * Java 11, Android 5 compatibility, and the local iOS/VisionOS fallback.
+ *
  * Created by Christian Schabesberger on 06.08.15.
  *
  * Copyright (C) 2019 Christian Schabesberger <chris.schabesberger@mailbox.org>
@@ -903,7 +906,16 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                             "This age-restricted video cannot be watched anonymously");
                 }
 
-                if (reason.contains("private")) {
+                // AI-assisted change: keep the legacy reason check and guard against
+                // playability responses that omit the optional messages array.
+                final JsonArray messages = playabilityStatus.getArray("messages");
+                final boolean hasPrivateMessage = messages != null
+                        && messages.stream()
+                        .filter(String.class::isInstance)
+                        .map(String.class::cast)
+                        .anyMatch(message -> !isNullOrEmpty(message)
+                                && message.contains("private"));
+                if (reason.contains("private") || hasPrivateMessage) {
                     throw new PrivateContentException("This video is private");
                 }
 
