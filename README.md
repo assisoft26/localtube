@@ -6,8 +6,14 @@
 
 ---
 
-[![downloads](https://img.shields.io/github/downloads/diekaiju/localtube/total?logo=github&label=GitHub%20Downloads)](https://github.com/diekaiju/localtube/releases)
+[![downloads](https://img.shields.io/github/downloads/assisoft26/localtube/total?logo=github&label=GitHub%20Downloads)](https://github.com/assisoft26/localtube/releases)
 
+
+## ‎Ψ About This Fork
+
+This fork aims to extend the original LocalTube app by the following:
+- Add compatibility with Android 5+
+- Include recent updates from the YouTube extractor it is based on
 
 ## 📺 LocalTube Application (`localServerApp`)
 
@@ -78,6 +84,6 @@ This project is licensed under the **GNU General Public License v3.0**. See the 
 
 ## Support the Project
 
-If you would like to support the developer:
+If you would like to support the developer of the original project:
 
 [![PayPal](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/diekaiju)
