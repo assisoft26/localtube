@@ -1,5 +1,9 @@
 package org.schabi.newpipe.localserver;
 
+// AI-assisted change (Android 5 compatibility): guard API 23+ immutable PendingIntent flags
+// behind a version check and use the string-based NotificationManager lookup.
+
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -81,6 +85,14 @@ public class ServerService extends MediaSessionService {
     public static final String ACTION_PAUSE = "org.schabi.newpipe.localserver.ACTION_PAUSE";
     public static final String ACTION_STOP = "org.schabi.newpipe.localserver.ACTION_STOP";
 
+    // AI-assisted change (Android 5 compatibility): PendingIntent.FLAG_IMMUTABLE was added in
+    // API 23, so Android 5.0/5.1 must pass zero instead of that flag.
+    private static int immutablePendingIntentFlags() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                ? PendingIntent.FLAG_IMMUTABLE
+                : 0;
+    }
+
     private String currentAudioTitle = "";
     private String currentAudioArtist = "";
     private String currentAudioUrl = "";
@@ -104,6 +116,9 @@ public class ServerService extends MediaSessionService {
         return START_NOT_STICKY;
     }
 
+    // AI-assisted change (Android 5 compatibility): the centralized helper above selects
+    // FLAG_IMMUTABLE on API 23+, which lint cannot infer through the method call.
+    @SuppressLint("UnspecifiedImmutableFlag")
     private void startServer() {
         // Query wallpaper dynamic colors and supply to HtmlRenderer for web client theme mapping
         HtmlRenderer.lightColors = DynamicColorHelper.getThemeColors(this, false);
@@ -113,7 +128,7 @@ public class ServerService extends MediaSessionService {
         Intent notificationIntent = new Intent(this, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 this, 0, notificationIntent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+                immutablePendingIntentFlags() | PendingIntent.FLAG_UPDATE_CURRENT
         );
 
         String localIp = getLocalIpAddress();
@@ -297,11 +312,14 @@ public class ServerService extends MediaSessionService {
         return 0;
     }
 
+    // AI-assisted change (Android 5 compatibility): same centralized immutable-flag helper as
+    // startServer(), used for the activity and media action PendingIntents.
+    @SuppressLint("UnspecifiedImmutableFlag")
     private void updateNotification(String title, String text) {
         Intent notificationIntent = new Intent(this, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 this, 0, notificationIntent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+                immutablePendingIntentFlags() | PendingIntent.FLAG_UPDATE_CURRENT
         );
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
@@ -316,11 +334,11 @@ public class ServerService extends MediaSessionService {
 
         if (isAudioPlaying) {
             Intent pauseIntent = new Intent(this, ServerService.class).setAction(ACTION_PAUSE);
-            PendingIntent pPause = PendingIntent.getService(this, 1, pauseIntent, PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent pPause = PendingIntent.getService(this, 1, pauseIntent, immutablePendingIntentFlags());
             builder.addAction(android.R.drawable.ic_media_pause, "Pause", pPause);
         } else if (player != null) {
             Intent playIntent = new Intent(this, ServerService.class).setAction(ACTION_PLAY);
-            PendingIntent pPlay = PendingIntent.getService(this, 2, playIntent, PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent pPlay = PendingIntent.getService(this, 2, playIntent, immutablePendingIntentFlags());
             builder.addAction(android.R.drawable.ic_media_play, "Play", pPlay);
         }
 
@@ -365,7 +383,7 @@ public class ServerService extends MediaSessionService {
             serviceChannel.setSound(null, null);
             serviceChannel.enableVibration(false);
             serviceChannel.setShowBadge(false);
-            NotificationManager manager = getSystemService(NotificationManager.class);
+            NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (manager != null) {
                 manager.createNotificationChannel(serviceChannel);
             }

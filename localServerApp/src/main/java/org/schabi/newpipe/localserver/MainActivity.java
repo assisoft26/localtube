@@ -1,5 +1,8 @@
 package org.schabi.newpipe.localserver;
 
+// AI-assisted change (Android 5 compatibility): add a once-per-install warning when the device
+// WebView is too old to render the modern web interface reliably.
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -230,7 +233,10 @@ public class MainActivity extends AppCompatActivity {
 
         // Ask to import YouTube subscriptions once
         final HistoryDbHelper db = HistoryDbHelper.getInstance(this);
-        if ("false".equals(db.getSetting("asked_subscription_import", "false"))) {
+        // AI-assisted change (Android 5 compatibility): show the old-WebView notice first; if it
+        // is displayed, defer the subscription prompt until the next launch.
+        if (!showOldWebViewWarningIfNeeded(db)
+                && "false".equals(db.getSetting("asked_subscription_import", "false"))) {
             new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Import YouTube Subscriptions")
                 .setMessage("Would you like to sign in and import your YouTube subscriptions? This will customize your personalized feed recommendations.")
@@ -249,6 +255,45 @@ public class MainActivity extends AppCompatActivity {
                     }
                 })
                 .show();
+        }
+    }
+
+    // AI-assisted change (Android 5 compatibility): stock Android 5 WebViews are based on old
+    // Chromium releases that cannot run the modern web player, so warn once per install when the
+    // WebView user agent reports a Chromium major version below 80.
+    private boolean showOldWebViewWarningIfNeeded(HistoryDbHelper db) {
+        final int minWebViewChromeMajor = 80;
+        try {
+            // Avoid querying the WebView provider on later launches once the notice was shown.
+            if ("true".equals(db.getSetting("old_webview_warning_shown", "false"))) {
+                return false;
+            }
+            String userAgent = android.webkit.WebSettings.getDefaultUserAgent(this);
+            if (userAgent == null) {
+                return false;
+            }
+            java.util.regex.Matcher matcher =
+                    java.util.regex.Pattern.compile("Chrome/(\\d+)").matcher(userAgent);
+            if (!matcher.find()) {
+                return false;
+            }
+            int chromeMajor = Integer.parseInt(matcher.group(1));
+            if (chromeMajor >= minWebViewChromeMajor) {
+                return false;
+            }
+            db.setSetting("old_webview_warning_shown", "true");
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Update Android System WebView")
+                    .setMessage("The built-in WebView uses an outdated Chromium " + chromeMajor
+                            + " engine. The web player needs a modern WebView. Please update "
+                            + "\"Android System WebView\" in the Play Store if an update is "
+                            + "available for this device.")
+                    .setPositiveButton("OK", null)
+                    .show();
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
         }
     }
 

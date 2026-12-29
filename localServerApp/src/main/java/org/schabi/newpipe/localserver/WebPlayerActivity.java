@@ -1,5 +1,8 @@
 package org.schabi.newpipe.localserver;
 
+// AI-assisted change (Android 5 compatibility): guard the API 26+ Picture-in-Picture callback
+// super call so the activity remains safe on Android 5.0/5.1 and Android 6/7.
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -304,7 +307,11 @@ public class WebPlayerActivity extends AppCompatActivity {
 
     @Override
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, android.content.res.Configuration newConfig) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        // AI-assisted change (Android 5 compatibility): the two-argument super method only exists
+        // on API 26+, so call it conditionally.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        }
         if (isInPictureInPictureMode) {
             if (webView != null) {
                 webView.evaluateJavascript("document.body.classList.add('pip-mode');", null);

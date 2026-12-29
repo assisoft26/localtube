@@ -17,7 +17,9 @@ android {
 
     defaultConfig {
         applicationId = "org.schabi.newpipe.localserver"
-        minSdk = 28
+        // AI-assisted change: lower the Android requirement from Android 9 (API 28) to
+        // Android 5.0 (API 21).
+        minSdk = 21
         targetSdk = 34
         versionCode = 14
         versionName = "3.9"
@@ -64,7 +66,8 @@ android {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.2")
+    // AI-assisted change: NewPipeExtractor requires the NIO desugaring artifact below API 33.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.2")
     implementation(project(":extractor"))
     implementation(libs.squareup.okhttp)
     implementation(libs.google.jsr305)

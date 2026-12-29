@@ -1,5 +1,8 @@
 package org.schabi.newpipe.localserver;
 
+// AI-assisted change (Android 5 compatibility): add the legacy String-based WebView URL callback
+// used on API 21-23 alongside the API 24+ WebResourceRequest callback.
+
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.util.Log;
@@ -109,6 +112,13 @@ public class YoutubeInterestsImportFragment extends DialogFragment {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return false;
+            }
+
+            // AI-assisted change (Android 5 compatibility): WebView on API 21-23 calls this
+            // legacy overload instead of the WebResourceRequest variant.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return false;
             }
         });

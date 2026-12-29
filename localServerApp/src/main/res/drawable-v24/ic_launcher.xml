@@ -1,0 +1,35 @@
+<!-- AI-assisted change (Android 5 compatibility): keep the gradient launcher icon on API 24+ where VectorDrawable gradients are supported. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- BACKGROUND — solid slate/navy, safe under any crop shape -->
+    <path
+        android:pathData="M0,0 L108,0 L108,108 L0,108 Z"
+        android:fillColor="#FF0A1628"/>
+
+    <!-- RED PLAY CARD -->
+    <path
+        android:pathData="M30,32 h48 c6.6,0 12,5.4 12,12 v20 c0,6.6 -5.4,12 -12,12 h-48 c-6.6,0 -12,-5.4 -12,-12 v-20 c0,-6.6 5.4,-12 12,-12 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="18"
+                android:startY="32"
+                android:endX="90"
+                android:endY="76"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFEF4444"/>
+                <item android:offset="1.0" android:color="#FFB91C1C"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- PLAY TRIANGLE -->
+    <path
+        android:pathData="M47,43 L65,54 L47,65 Z"
+        android:fillColor="#FFFFFFFF"/>
+
+</vector>

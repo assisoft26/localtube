@@ -56,6 +56,12 @@ LocalTube transforms your Android device into a private, self-hosted YouTube str
 
 ## 🛠️ Build and Installation
 
+### Requirements
+- **Android 5.0 (API 21) or newer** (compiles against API 35, targets API 34).
+- JDK 17+ for Gradle and the Android SDK with platform 35.
+- Clone with submodules (`git clone --recurse-submodules ...`) or run `git submodule update --init --recursive`; `NewPipeExtractor` is hosted on this repository's `extractor-dev` branch.
+- For the in-app web player, a recent **Android System WebView** (Chromium 80+) is recommended. On older Android 5.x devices with a stock WebView, LocalTube shows a one-time warning to update Android System WebView.
+
 To compile and launch the local server application:
 
 1. **Build and install** the application on your Android device:
