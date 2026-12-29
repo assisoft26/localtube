@@ -1,4 +1,4 @@
 [submodule "NewPipeExtractor"]
 	path = NewPipeExtractor
-	url = https://github.com/diekaiju/NewPipeExtractor.git
-	branch = dev
+	url = https://github.com/assisoft26/localtube.git
+	branch = extractor-dev
