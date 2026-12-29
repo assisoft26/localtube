@@ -1,5 +1,8 @@
 package org.schabi.newpipe.extractor.utils;
 
+// AI-assisted change (LocalTube): mark catch variables final for checkstyle while keeping the
+// local Android-compatible URLEncoder/URLDecoder calls intact.
+
 import org.schabi.newpipe.extractor.exceptions.ParsingException;
 
 import java.net.MalformedURLException;
@@ -36,7 +39,7 @@ public final class Utils {
     public static String encodeUrlUtf8(final String string) {
         try {
             return URLEncoder.encode(string, StandardCharsets.UTF_8.name());
-        } catch (java.io.UnsupportedEncodingException e) {
+        } catch (final java.io.UnsupportedEncodingException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -49,7 +52,7 @@ public final class Utils {
     public static String decodeUrlUtf8(final String url) {
         try {
             return URLDecoder.decode(url, StandardCharsets.UTF_8.name());
-        } catch (java.io.UnsupportedEncodingException e) {
+        } catch (final java.io.UnsupportedEncodingException e) {
             throw new IllegalStateException(e);
         }
     }
